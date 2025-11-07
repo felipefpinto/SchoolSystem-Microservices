@@ -1,0 +1,218 @@
+openapi: 3.0.0
+info:
+  title: API de gerenciamento de reservas de salas de aula
+  version: 1.0.0
+  description: API para gerenciamento de reservas de salas de aula (reservas), incluindo detalhes sobre salas, laboratórios, aulas e datas.
+
+servers:
+  - url: http://localhost:3303
+    description: Servidor local de desenvolvimento
+
+paths:
+  /reservas:
+    post:
+      summary: Cria uma nova reserva
+      description: Cria uma reserva com número do quarto, laboratório, ID da aula e data. Valida a existência da turma por meio de um serviço externo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaCreate'
+      responses:
+        201:
+          description: Reserva criada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Reserva criada com sucesso!"
+        500:
+          description: Turma não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Turma não encontrada. Verifique o turma_id."
+    get:
+      summary: Lista todas as reservas
+      description: Lista todas as reservas existentes no sistema.
+      responses:
+        200:
+          description: Lista todas as reservas existentes no sistema
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Reservas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reserva'
+                  total de reservas:
+                    type: integer
+                    example: 3
+
+  /reservas/{id_reserva}:
+    parameters:
+      - name: id_reserva
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID da reserva
+    get:
+      summary: Obter uma reserva por ID
+      description: Recupera detalhes de uma reserva específica por ID.
+      responses:
+        200:
+          description: Reserva encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Reserva encontrada com sucesso!"
+                  dados_reserva:
+                    $ref: '#/components/schemas/Reserva'
+        404:
+          description: Reserva não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Reserva não encontrada."
+    put:
+      summary: Atualiza os dados da reserva
+      description: Atualiza os detalhes da reserva, revalidando a existência da turma.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaUpdate'
+      responses:
+        200:
+          description: Dados da reserva atualizados com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Reserva atualizada com sucesso!"
+        404:
+          description: Reserva não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Reserva não encontrada."
+        500:
+          description: Turma não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Turma não encontrada. Verifique o turma_id."
+    delete:
+      summary: Deleta uma reserva por ID
+      description: Deleta uma reserva por ID.
+      responses:
+        200:
+          description: Reserva deletada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Reserva deletada com sucesso!"
+        404:
+          description: Reserva não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Reserva não encontrada."
+
+components:
+  schemas:
+    Reserva:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        num_sala:
+          type: integer
+          example: 101
+        lab:
+          type: string
+          example: "Laboratório de Informática"
+        data:
+          type: string
+          format: date
+          example: "2023-10-15"
+        turma_id:
+          type: integer
+          example: 1
+    ReservaCreate:
+      type: object
+      required:
+        - num_sala
+        - lab
+        - turma_id
+        - data
+      properties:
+        num_sala:
+          type: integer
+          example: 101
+        lab:
+          type: string
+          example: "Laboratório de Informática"
+        turma_id:
+          type: integer
+          example: 1
+        data:
+          type: string
+          format: date
+          example: "2023-10-15"
+    ReservaUpdate:
+      type: object
+      properties:
+        num_sala:
+          type: integer
+          example: 101
+        lab:
+          type: string
+          example: "Laboratório de Informática"
+        data:
+          type: string
+          format: date
+          example: "2023-10-15"
+        turma_id:
+          type: integer
+          example: 1

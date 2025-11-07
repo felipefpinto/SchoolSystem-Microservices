@@ -1,0 +1,450 @@
+openapi: 3.0.0
+info:
+  title: API de gerenciamento de atividades e notas
+  version: 1.0.0
+  description: API para gerenciamento de atividades escolares e notas dos alunos, com validações para turmas, professores e alunos.
+
+servers:
+  - url: http://localhost:3302
+    description: Servidor local de desenvolvimento
+
+paths:
+  /atividades:
+    post:
+      summary: Cria uma nova atividade
+      description: Cria uma atividade com nome, descrição, peso percentual, data de vencimento, ID da turma e ID do professor. Valida a turma e o professor por meio de um serviço externo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtividadeCreate'
+      responses:
+        201:
+          description: Atividade criada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Atividade criada com sucesso!"
+        500:
+          description: Erro de integridade (turma ou professor não encontrados)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Turma ou professor não encontrados. Verifique o turma_id e professor_id."
+    get:
+      summary: Lista todas as atividades
+      description: Lista todas as atividades existentes no sistema.
+      responses:
+        200:
+          description: Lista todas as atividades existentes no sistema.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Atividades:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Atividade'
+                  total_atividades:
+                    type: integer
+                    example: 5
+
+  /atividades/{id_atividade}:
+    parameters:
+      - name: id_atividade
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID da atividade
+    get:
+      summary: Obter uma atividade por ID
+      description: Recupera detalhes de uma atividade específica por ID.
+      responses:
+        200:
+          description: Atividade encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Atividade encontrada com sucesso!"
+                  dados_atividade:
+                    $ref: '#/components/schemas/Atividade'
+        404:
+          description: Atividade não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Atividade não encontrada."
+    put:
+      summary: Atualiza os dados da atividade
+      description: Atualiza os detalhes da atividade, revalidando a turma e o professor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtividadeUpdate'
+      responses:
+        200:
+          description: Dados da atividade atualizados com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Atividade atualizada com sucesso!"
+        404:
+          description: Atividade não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Atividade não encontrada."
+        500:
+          description: IDs inválidos para turma ou professor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Turma ou professor não encontrados. Verifique o turma_id e professor_id."
+    delete:
+      summary: Deleta uma atividade por ID
+      description: Deleta uma atividade por ID
+      responses:
+        200:
+          description: Atividade deletada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Atividade deletada com sucesso!"
+        404:
+          description: Atividade não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Atividade não encontrada."
+
+  /notas:
+    post:
+      summary: Atribuir uma nota
+      description: Atribui uma nota (0-10) a um aluno por uma atividade. Valida o aluno por meio de um serviço externo e a atividade localmente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotaCreate'
+      responses:
+        201:
+          description: Nota atribuída com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Nota atribuída com sucesso!"
+        400:
+          description: Erro de validação (e.g., nota inválida ou campos não preenchidos)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "A nota deve estar entre 0 e 10."
+        404:
+          description: Aluno ou atividade não encontrados
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Aluno com ID 1 não encontrado."
+        500:
+          description: Erro de integridade
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Erro de integridade no banco de dados."
+    get:
+      summary: Lista todas as notas
+      description: Lista todas as notas existentes no sistema.
+      responses:
+        200:
+          description: Lista todas as notas existentes no sistema.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Nota'
+                  total_notas:
+                    type: integer
+                    example: 10
+
+  /notas/{id_nota}:
+    parameters:
+      - name: id_nota
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID da nota
+    get:
+      summary: Obter uma nota por ID
+      description: Recupera detalhes de uma nota específica por ID.
+      responses:
+        200:
+          description: Nota encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Nota encontrada com sucesso!"
+                  dados_nota:
+                    $ref: '#/components/schemas/Nota'
+        404:
+          description: Nota não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Nota não encontrada."
+    put:
+      summary: Atualiza os dados da nota
+      description: Atualiza os detalhes das notas, revalidando o aluno e a atividade.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotaUpdate'
+      responses:
+        200:
+          description: Nota atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Nota atualizada com sucesso!"
+        400:
+          description: Erro de validação
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "O valor da nota deve ser numérico."
+        404:
+          description: Nota, aluno, ou atividade não encontrados
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Nota não encontrada."
+    delete:
+      summary: Deleta uma nota por ID
+      description: Deleta uma nota por ID.
+      responses:
+        200:
+          description: Nota deletada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Nota deletada com sucesso!"
+        404:
+          description: Nota não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Nota não encontrada."
+
+components:
+  schemas:
+    Atividade:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome_atividade:
+          type: string
+          example: "Trabalho de Matemática"
+        descricao:
+          type: string
+          example: "Resolver equações lineares"
+        peso_porcento:
+          type: number
+          example: 20.0
+        data_entrega:
+          type: string
+          format: date
+          example: "2023-12-01"
+        turma_id:
+          type: integer
+          example: 1
+        professor_id:
+          type: integer
+          example: 1
+    AtividadeCreate:
+      type: object
+      required:
+        - nome_atividade
+        - descricao
+        - peso_porcento
+        - data_entrega
+        - turma_id
+        - professor_id
+      properties:
+        nome_atividade:
+          type: string
+          example: "Trabalho de Matemática"
+        descricao:
+          type: string
+          example: "Resolver equações lineares"
+        peso_porcento:
+          type: number
+          example: 20.0
+        data_entrega:
+          type: string
+          format: date
+          example: "2023-12-01"
+        turma_id:
+          type: integer
+          example: 1
+        professor_id:
+          type: integer
+          example: 1
+    AtividadeUpdate:
+      type: object
+      properties:
+        nome_atividade:
+          type: string
+          example: "Trabalho de Matemática"
+        descricao:
+          type: string
+          example: "Resolver equações lineares"
+        peso_porcento:
+          type: number
+          example: 20.0
+        data_entrega:
+          type: string
+          format: date
+          example: "2023-12-01"
+        turma_id:
+          type: integer
+          example: 1
+        professor_id:
+          type: integer
+          example: 1
+    Nota:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nota:
+          type: number
+          example: 8.5
+        aluno_id:
+          type: integer
+          example: 1
+        atividade_id:
+          type: integer
+          example: 1
+    NotaCreate:
+      type: object
+      required:
+        - nota
+        - aluno_id
+        - atividade_id
+      properties:
+        nota:
+          type: number
+          example: 8.5
+        aluno_id:
+          type: integer
+          example: 1
+        atividade_id:
+          type: integer
+          example: 1
+    NotaUpdate:
+      type: object
+      properties:
+        nota:
+          type: number
+          example: 8.5
+        aluno_id:
+          type: integer
+          example: 1
+        atividade_id:
+          type: integer
+          example: 1

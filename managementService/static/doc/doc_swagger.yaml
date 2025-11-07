@@ -1,0 +1,559 @@
+openapi: 3.0.0
+info:
+  title: API de gestão escolar
+  description: API para gerenciamento de alunos, professores e turmas em um sistema escolar.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3301
+    description: Servidor local de desenvolvimento
+
+paths:
+  /alunos:
+    post:
+      summary: Cria um novo aluno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  example: "João Silva"
+                data_nascimento:
+                  type: string
+                  format: date
+                  example: "2005-05-15"
+                turma_id:
+                  type: integer
+                  example: 1
+              required:
+                - nome
+                - data_nascimento
+                - turma_id
+      responses:
+        201:
+          description: Aluno criado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Aluno criado com sucesso!"
+        500:
+          description: Integrity error (e.g., turma_id inválido)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Turma não encontrada. Verifique o turma_id."
+    get:
+      summary: Lista todos os alunos
+      responses:
+        200:
+          description: Lista de todos os alunos existentes no sistema.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alunos:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Aluno'
+                  total_alunos:
+                    type: integer
+                    example: 5
+
+  /alunos/{id_aluno}:
+    parameters:
+      - name: id_aluno
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do aluno
+    get:
+      summary: Obter um aluno por ID
+      responses:
+        200:
+          description: Aluno encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Aluno encontrado com sucesso!"
+                  dados_aluno:
+                    $ref: '#/components/schemas/Aluno'
+        404:
+          description: Aluno não encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Aluno não encontrado."
+    put:
+      summary: Atualiza os dados de um aluno por ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  example: "João Silva Atualizado"
+                idade:
+                  type: integer
+                  example: 18
+                turma_id:
+                  type: integer
+                  example: 2
+                data_nascimento:
+                  type: string
+                  format: date
+                  example: "2005-05-15"
+      responses:
+        200:
+          description: Dados do aluno atualizados com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Dados do aluno atualizados com sucesso!"
+        404:
+          description: Aluno não encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Aluno não encontrado."
+    delete:
+      summary: Deleta um aluno por ID
+      responses:
+        200:
+          description: Aluno deletado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Aluno deletado com sucesso!"
+        404:
+          description: Aluno não encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Aluno não encontrado."
+
+  /professores:
+    post:
+      summary: Cria um novo professor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  example: "Maria Oliveira"
+                idade:
+                  type: integer
+                  example: 35
+                materia:
+                  type: string
+                  example: "Matemática"
+                obs:
+                  type: string
+                  example: "Especialista em álgebra"
+              required:
+                - nome
+                - idade
+                - materia
+      responses:
+        201:
+          description: Professor criado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Professor criado com sucesso!"
+    get:
+      summary: Lista todos os professores
+      responses:
+        200:
+          description: Lista de todos os professores encontrados
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  professores:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Professor'
+                  total_professores:
+                    type: integer
+                    example: 3
+
+  /professores/{id_professor}:
+    parameters:
+      - name: id_professor
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID do professor
+    get:
+      summary: Obter um professor por ID
+      responses:
+        200:
+          description: Professor encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Professor encontrado com sucesso!"
+                  dados_professor:
+                    $ref: '#/components/schemas/Professor'
+        404:
+          description: Professor não encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Professor não encontrado"
+    put:
+      summary: Atualiza os dados de um professor por ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  example: "Maria Oliveira Atualizada"
+                idade:
+                  type: integer
+                  example: 36
+                materia:
+                  type: string
+                  example: "Física"
+                obs:
+                  type: string
+                  example: "Nova observação"
+      responses:
+        200:
+          description: Dados do professor atualizados com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Dados do professor atualizados com sucesso!"
+        404:
+          description: Professor not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Professor não encontrado"
+    delete:
+      summary: Deleta um professor por ID
+      responses:
+        200:
+          description: Professor deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Professor excluído com sucesso"
+        404:
+          description: Professsor não encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Professor não encontrado"
+        500:
+          description: Integrity error (e.g., professor associado a uma turma)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Não é possível excluir o professor, pois ele está associado a uma turma."
+
+  /turmas:
+    post:
+      summary: Cria uma nova turma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  example: "Turma A"
+                professor_id:
+                  type: integer
+                  example: 1
+                ativo:
+                  type: boolean
+                  default: true
+                  example: true
+              required:
+                - nome
+                - professor_id
+      responses:
+        201:
+          description: Turma criada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Turma criada com sucesso!"
+        500:
+          description: Integrity error (e.g., professor_id inválido)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: "Professor não encontrado. Verifique o professor_id."
+    get:
+      summary: Lista todas as turmas
+      responses:
+        200:
+          description: Lista de todas as turmas encontradas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  turmas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Turma'
+                  total_turmas:
+                    type: integer
+                    example: 2
+
+  /turmas/{id_turma}:
+    parameters:
+      - name: id_turma
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID da turma
+    get:
+      summary: Obter uma turma por ID
+      responses:
+        200:
+          description: Turma encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Turma encontrada com sucesso!"
+                  dados_turma:
+                    $ref: '#/components/schemas/Turma'
+        404:
+          description: Turma não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Turma não encontrada."
+    put:
+      summary: Atualiza os dados de uma turma por ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  example: "Turma B"
+                professor_id:
+                  type: integer
+                  example: 2
+                ativo:
+                  type: boolean
+                  example: false
+      responses:
+        200:
+          description: Dados da turma atualizados com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Turma atualizada com sucesso!"
+        404:
+          description: Turma não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Turma não encontrada."
+    delete:
+      summary: Deleta uma turma por ID
+      responses:
+        200:
+          description: Turma deletada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Turma deletada com sucesso!"
+        404:
+          description: Turma não encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Turma não encontrada"
+        500:
+          description: Integrity error (e.g., turma associada a alunos)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: "Não é possível excluir a turma, pois ela está associada a pelo menos um aluno."
+
+components:
+  schemas:
+    Aluno:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "João Silva"
+        idade:
+          type: integer
+          example: 18
+        turma_id:
+          type: integer
+          example: 1
+        data_nascimento:
+          type: string
+          format: date
+          example: "2005-05-15"
+    Professor:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Maria Oliveira"
+        idade:
+          type: integer
+          example: 35
+        materia:
+          type: string
+          example: "Matemática"
+        obs:
+          type: string
+          example: "Especialista em álgebra"
+    Turma:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Turma A"
+        professor_id:
+          type: integer
+          example: 1
+        ativo:
+          type: boolean
+          example: true

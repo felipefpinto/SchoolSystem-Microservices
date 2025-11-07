@@ -1,0 +1,32 @@
+version: '3.9'
+
+services:
+  atividades:
+    build: ./activityService
+    container_name: activity_service
+    ports:
+      - "3302:3302"
+    volumes:
+      - ./activityService/instance:/app/instance
+    environment:
+      - FLASK_ENV=development
+
+  gerenciamento:
+    build: ./managementService
+    container_name: management_service
+    ports:
+      - "3301:3301"
+    volumes:
+      - ./managementService/instance:/app/instance
+    environment:
+      - FLASK_ENV=development
+
+  reservas:
+    build: ./reservationService
+    container_name: reservation_service
+    ports:
+      - "3303:3303"
+    volumes:
+      - ./reservationService/instance:/app/instance
+    environment:
+      - FLASK_ENV=development
