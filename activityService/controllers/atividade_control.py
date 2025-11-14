@@ -80,7 +80,8 @@ def atualizar_atividade(id_atividade):
         atividade.nome_atividade = dados.get("nome_atividade", atividade.nome_atividade)
         atividade.descricao = dados.get("descricao", atividade.descricao)
         atividade.peso_porcento = dados.get("peso_porcento", atividade.peso_porcento)
-        atividade.data_entrega = date_converter(dados.get("data_entrega", atividade.data_entrega))
+        if "data_entrega" in dados:
+            atividade.data_entrega = date_converter(dados["data_entrega"])
         atividade.turma_id = dados.get("turma_id", atividade.turma_id)
         resposta = requests.get(f'http://management_service:3301/turmas/{atividade.turma_id}')
         if resposta.status_code != 200:

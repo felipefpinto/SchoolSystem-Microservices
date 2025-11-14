@@ -87,7 +87,8 @@ def atualizar_reserva(id_reserva):
     if reserva:
         reserva.num_sala = dados.get("num_sala", reserva.num_sala)
         reserva.lab = dados.get("lab", reserva.lab)
-        reserva.data = date_converter(dados.get("data", reserva.data))
+        if "data" in dados:
+            reserva.data = date_converter(dados["data"])
         reserva.turma_id = dados.get("turma_id", reserva.turma_id)
         resposta = requests.get(f'http://management_service:3301/turmas/{reserva.turma_id}')
         if resposta.status_code != 200:
