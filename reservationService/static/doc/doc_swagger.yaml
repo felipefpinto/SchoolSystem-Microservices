@@ -170,8 +170,8 @@ components:
           type: integer
           example: 101
         lab:
-          type: string
-          example: "Laboratório de Informática"
+          type: boolean
+          example: true
         data:
           type: string
           format: date
@@ -191,8 +191,8 @@ components:
           type: integer
           example: 101
         lab:
-          type: string
-          example: "Laboratório de Informática"
+          type: boolean
+          example: true
         turma_id:
           type: integer
           example: 1
@@ -207,8 +207,8 @@ components:
           type: integer
           example: 101
         lab:
-          type: string
-          example: "Laboratório de Informática"
+          type: boolean
+          example: true
         data:
           type: string
           format: date
